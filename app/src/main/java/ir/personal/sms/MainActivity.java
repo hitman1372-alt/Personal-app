@@ -1,0 +1,40 @@
+package ir.personal.sms;
+import android.Manifest;
+import android.app.Activity;
+import android.content.*;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.*;
+
+public class MainActivity extends Activity {
+  WebView w;
+  public void onCreate(Bundle b){
+    super.onCreate(b);
+    requestPermissions(new String[]{Manifest.permission.RECEIVE_SMS,Manifest.permission.READ_SMS,Manifest.permission.POST_NOTIFICATIONS},1);
+    w=new WebView(this);
+    WebSettings s=w.getSettings();
+    s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);
+    w.setWebViewClient(new WebViewClient());
+    w.addJavascriptInterface(new Br(),"Android");
+    setContentView(w);
+    w.loadUrl("file:///android_asset/index.html");
+  }
+  protected void onNewIntent(Intent i){super.onNewIntent(i);w.evaluateJavascript("smsCheck()",null);}
+  public void onBackPressed(){moveTaskToBack(true);}
+  class Br {
+    @JavascriptInterface public String pending(){return Store.sp(MainActivity.this).getString("pending","[]");}
+    @JavascriptInterface public void done(String id){Store.done(MainActivity.this,id);}
+    @JavascriptInterface public String senders(){return Store.senders(MainActivity.this);}
+    @JavascriptInterface public void setSenders(String v){Store.sp(MainActivity.this).edit().putString("senders",v).apply();}
+    @JavascriptInterface public int scan(){
+      int n=0;
+      try(Cursor c=getContentResolver().query(Uri.parse("content://sms/inbox"),new String[]{"address","body","date"},null,null,"date DESC LIMIT 300")){
+        while(c!=null&&c.moveToNext()){
+          if(Store.match(MainActivity.this,c.getString(0))&&Store.add(MainActivity.this,c.getString(1),c.getLong(2)))n++;
+        }
+      }catch(Exception e){}
+      return n;
+    }
+  }
+}
