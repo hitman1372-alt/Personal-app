@@ -8,6 +8,17 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Create keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore app/personal.keystore \
+            -alias personal \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass personal123 \
+            -keypass personal123 \
+            -dname "CN=Personal, OU=Personal, O=Personal, L=Tehran, ST=Tehran, C=IR"
+      - run: ./gradlew assembleRelease --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: apk, path: app/build/outputs/apk/release/app-release.apk }
