@@ -10,7 +10,7 @@ import java.io.*;
 
 public class MainActivity extends Activity {
   WebView w;
-  static final String HTML_URL="https://raw.githubusercontent.com/YOUR_USERNAME/YOUR_REPO/main/personal_v1.7.1.html";
+  static final String HTML_URL="file:///android_asset/index.html";
   
   public void onCreate(Bundle b){
     super.onCreate(b);
